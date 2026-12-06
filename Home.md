@@ -767,3 +767,122 @@ Implemented `ECQuadraticMarkov` in [problem/ec_quadratic/ECQuadraticMarkov.h](fi
 Could you please:
 1. Build **Release | x64** in Visual Studio.
 2. Run `.\spec\smoke_test.ps1` from PowerShell in the repo root and let me know if all checks pass (or if you'd like to add CUDA kernel support for `ec-quadratic-markov` next).
+
+### User Input
+
+It all works. Now we are missing two things. The image should be read in full RGB spectrum. Secondly, the Jacobi and Gauss Seidel RB CUDA implementation are must haves
+
+### User Input
+
+/spec-driven-development  It all works. Now we are missing two things. The image should be read in full RGB spectrum. Secondly, the Jacobi and Gauss Seidel RB CUDA implementation are must haves. We can lose some modularity if needed, i.e. create two different .cu source files to hard code the stencils on each. Alternatively maybe have both hard coded in the same single implementation and pass the enumeration through the stack to trigger one or the other. Finally we need to incorporate a test script. Emulate the logic on attached script, explicitly calling out tradeoffs or missing features. Runtime comparisons are a must, so where applicable we do need to incorporate timestamp logging if missing.
+
+*Edited relevant file*
+
+*Edited relevant file*
+
+### Planner Response
+
+I've written the delta spec at [spec/SPEC-rgb-cuda-benchmark.md](file:///h:/Users/super/source/repos/EC%20Quadratic%20Markov%20Measure/spec/SPEC-rgb-cuda-benchmark.md) covering:
+
+1. **Full RGB Spectrum (`ECQuadraticMarkov`)** — Load `cv::IMREAD_COLOR` (`CV_32FC3`), generalize `Problem::eval(x, y, c)` + `channels()`, update CPU optimizers to loop over channels, and output `CV_8UC3`.
+2. **CUDA for `ECQuadraticMarkov`** — Add `EC_GSRB_GPU` and `EC_Jacobi_GPU` kernels in [gauss_seidel_rb_kernel.cu](file:///h:/Users/super/source/repos/EC%20Quadratic%20Markov%20Measure/EC%20Quadratic%20Markov%20Measure/gauss_seidel_rb_kernel.cu) and [jacobi_kernel.cu](file:///h:/Users/super/source/repos/EC%20Quadratic%20Markov%20Measure/EC%20Quadratic%20Markov%20Measure/jacobi_kernel.cu), dispatched from `GaussSeidelRBCuda` / `JacobiCuda` via `problem.type()`.
+3. **CLI Extensions, Timestamp Logging & Python Benchmark Runner (`scripts/run_experiments.py`)** — Emulates your attached script (`--list-capabilities`, `--input`/`--output`, `--threads`, `--cuda-block-x/y`, `--stop-when-converged`, `--csv`, `--log`, ISO-8601 UTC timestamps) and documents the tradeoffs (e.g., 4-vecindad vs. 8-vecindad Red-Black parity, fixed-iteration vs. convergence-stopping, executable discovery).
+
+### Open Questions
+
+1. **`--output` with `--no-display`:** Should `--output <path>` still write the output image file when `--no-display` is passed? (Recommended: **Yes**, `--no-display` only skips `cv::imshow` / `waitKey`.)
+2. **8-vecindad with Red-Black (`gauss-seidel-omp`, `gauss-seidel-rb-cuda`):** Should we log a warning and run, or reject with an error?
+
+Please review and approve (or let me know what to change) before I move to planning and implementation.
+
+### User Input
+
+Explain in one sentence the need for a warning on GSRB algorithm when ran with 8-neighborhood
+
+### Planner Response
+
+In a 2-phase Red-Black sweep (`(x + y) % 2`), diagonal neighbors in an 8-neighborhood share the same color parity, so updating all Red (or Black) pixels in parallel introduces read/write data races between neighboring pixels.
+
+### User Input
+
+spec is reviewed, go ahead and implement changes
+
+*Edited relevant file*
+
+*Edited relevant file*
+
+*Edited relevant file*
+
+*Edited relevant file*
+
+*Edited relevant file*
+
+*Edited relevant file*
+
+*Edited relevant file*
+
+*Edited relevant file*
+
+*Edited relevant file*
+
+*Edited relevant file*
+
+*Edited relevant file*
+
+*Edited relevant file*
+
+*Edited relevant file*
+
+*Edited relevant file*
+
+*Edited relevant file*
+
+*Edited relevant file*
+
+*Edited relevant file*
+
+*Edited relevant file*
+
+*Edited relevant file*
+
+### User Input
+
+review the spec, run_experiments.py is supposed to be powershell, not python
+
+*User accepted the command `Remove-Item -Path "scripts\run_experiments.py" -Force -ErrorAction SilentlyContinue`*
+
+*Edited relevant file*
+
+### Planner Response
+
+All requested changes are implemented:
+
+1. **Full RGB Spectrum (`ECQuadraticMarkov`):**
+   - [problem/Problem.h](file:///h:/Users/super/source/repos/EC%20Quadratic%20Markov%20Measure/EC%20Quadratic%20Markov%20Measure/problem/Problem.h), [problem/laplace/LaplaceEquations.h](file:///h:/Users/super/source/repos/EC%20Quadratic%20Markov%20Measure/EC%20Quadratic%20Markov%20Measure/problem/laplace/LaplaceEquations.h), [LaplaceEquations.cpp](file:///h:/Users/super/source/repos/EC%20Quadratic%20Markov%20Measure/EC%20Quadratic%20Markov%20Measure/problem/laplace/LaplaceEquations.cpp)
+   - [problem/ec_quadratic/ECQuadraticMarkov.h](file:///h:/Users/super/source/repos/EC%20Quadratic%20Markov%20Measure/EC%20Quadratic%20Markov%20Measure/problem/ec_quadratic/ECQuadraticMarkov.h) & [ECQuadraticMarkov.cpp](file:///h:/Users/super/source/repos/EC%20Quadratic%20Markov%20Measure/EC%20Quadratic%20Markov%20Measure/problem/ec_quadratic/ECQuadraticMarkov.cpp): loads `cv::IMREAD_COLOR` (`CV_32FC3`), evaluates per-channel, and saves/displays `CV_8UC3`.
+   - CPU optimizers ([GaussSeidelSeq.cpp](file:///h:/Users/super/source/repos/EC%20Quadratic%20Markov%20Measure/EC%20Quadratic%20Markov%20Measure/optimizer/gauss_seidel/GaussSeidelSeq.cpp), [JacobiSeq.cpp](file:///h:/Users/super/source/repos/EC%20Quadratic%20Markov%20Measure/EC%20Quadratic%20Markov%20Measure/optimizer/jacobi/JacobiSeq.cpp), [GaussSeidelRBOMP.cpp](file:///h:/Users/super/source/repos/EC%20Quadratic%20Markov%20Measure/EC%20Quadratic%20Markov%20Measure/optimizer/gauss_seidel/GaussSeidelRBOMP.cpp), [JacobiOMP.cpp](file:///h:/Users/super/source/repos/EC%20Quadratic%20Markov%20Measure/EC%20Quadratic%20Markov%20Measure/optimizer/jacobi/JacobiOMP.cpp)) now loop over all channels, respect `cfg.threads` and `cfg.stopWhenConverged`, and record `lastIterations()` / `lastMse()`.
+
+2. **CUDA for `ECQuadraticMarkov`:**
+   - Added `EC_GSRB_GPU` and `queryCudaCapabilities` in [gauss_seidel_rb_kernel.h](file:///h:/Users/super/source/repos/EC%20Quadratic%20Markov%20Measure/EC%20Quadratic%20Markov%20Measure/gauss_seidel_rb_kernel.h) / [gauss_seidel_rb_kernel.cu](file:///h:/Users/super/source/repos/EC%20Quadratic%20Markov%20Measure/EC%20Quadratic%20Markov%20Measure/gauss_seidel_rb_kernel.cu).
+   - Added `EC_Jacobi_GPU` in [jacobi_kernel.h](file:///h:/Users/super/source/repos/EC%20Quadratic%20Markov%20Measure/EC%20Quadratic%20Markov%20Measure/jacobi_kernel.h) / [jacobi_kernel.cu](file:///h:/Users/super/source/repos/EC%20Quadratic%20Markov%20Measure/EC%20Quadratic%20Markov%20Measure/jacobi_kernel.cu).
+   - Updated [GaussSeidelRBCuda.cpp](file:///h:/Users/super/source/repos/EC%20Quadratic%20Markov%20Measure/EC%20Quadratic%20Markov%20Measure/optimizer/gauss_seidel/GaussSeidelRBCuda.cpp) and [JacobiCuda.cpp](file:///h:/Users/super/source/repos/EC%20Quadratic%20Markov%20Measure/EC%20Quadratic%20Markov%20Measure/optimizer/jacobi/JacobiCuda.cpp) to dispatch via `problem.type()` (with a warning if 8-neighborhood is used with Red-Black).
+
+3. **CLI, Timestamp Logging & PowerShell Benchmark Runner:**
+   - Updated [main.cpp](file:///h:/Users/super/source/repos/EC%20Quadratic%20Markov%20Measure/EC%20Quadratic%20Markov%20Measure/main.cpp) with `--list-capabilities`, `--input`, `--output`, `--lambda`, `--neighborhood`, `--threads`, `--cuda-block-x/y`, `--stop-when-converged`, `--fixed-iterations`, `--csv`, `--overwrite-csv`, `--log`, `--run-id`, `--experiment-id`, `--repeat-index`, and ISO-8601 UTC timestamps.
+   - Created [scripts/run_experiments.ps1](file:///h:/Users/super/source/repos/EC%20Quadratic%20Markov%20Measure/scripts/run_experiments.ps1) (PowerShell) emulating the sweep/scaling matrix, capability query, and timestamped logging.
+
+### Verification
+
+1. Build **Release | x64** in Visual Studio.
+2. Test capability discovery:
+   ```powershell
+   & ".\x64\Release\EC Quadratic Markov Measure.exe" --list-capabilities
+   ```
+3. Run a dry-run of the experiment matrix (with an `images\` folder containing test images):
+   ```powershell
+   .\scripts\run_experiments.ps1 -DryRun
+   ```
+4. Run the full benchmark:
+   ```powershell
+   .\scripts\run_experiments.ps1
+   ```
