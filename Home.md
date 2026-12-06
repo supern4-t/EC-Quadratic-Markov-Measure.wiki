@@ -1,7 +1,5 @@
 # Chat Conversation
 
-Note: _This is purely the output of the chat conversation and does not contain any raw data, codebase snippets, etc. used to generate the output._
-
 ### User Input
 
 /spec-driven-development analyze the workspace and create an initial spec for the optimization project. Existing code solves the Laplace equations for heat transfer by optimizing a heatmap using one of either Jacobi or Gauss-Seidel strategies. Code is not properly compartalized, insted we have four main functions. The task is to first, refactor the code so there's one single entrypoint and we leverage the Strategy and Registry patterns to fix for the selection of optimization method in runtime and provide for an homogeneous interface for different implementations of the task, respectively. Furthermore, the problem itself needs to be refactored so that the same optimizer code may run a different problem; that is the end goal. So there will be a registry and strategy selector both for the problem and the optimizer. Right now, the focus is not to implement the alternative problem, but do consider is also an image based input/output. Use the following class diagram for reference, considering there might be blindspots to simplify the reading (e.g. nothing is defined so far as private/public); include some version of it in the spec. There are no implementations for the *OMP strategies, we'll have to build those as well.
