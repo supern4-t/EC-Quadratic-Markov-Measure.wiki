@@ -733,6 +733,9 @@ The V1 Optimizer Framework Refactor is complete.
 
 Use the attached PDF for further reference, it's an extract of a Spanish language thesis on the subject; LMK if you need another chapter. Pay special attention on how to define the neighborhoods $N_\vec{x}$.
 
+[extractotesis_compressed.pdf](https://github.com/user-attachments/files/35943058/extractotesis_compressed.pdf)
+
+
 *Viewed [SKILL.md](file:///H:/Users/super/.gemini/config/skills/incremental-implementation/SKILL.md) *
 
 *Edited relevant file*
